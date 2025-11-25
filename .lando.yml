@@ -1,0 +1,63 @@
+name: drupal10-site
+recipe: drupal10
+config:
+  php: '8.3'
+  composer_version: '2-latest'
+  via: apache:2.4
+  webroot: web
+  database: mysql:8.0
+  xdebug: false
+  config:
+    php: config/php.ini
+
+services:
+  appserver:
+    build_as_root:
+      - apt-get update -y
+      - apt-get install -y vim git
+    overrides:
+      environment:
+        PHP_IDE_CONFIG: "serverName=appserver"
+        DRUSH_OPTIONS_URI: "https://drupal10-site.lndo.site"
+        SIMPLETEST_BASE_URL: "http://appserver"
+        SIMPLETEST_DB: "mysql://drupal10:drupal10@database/drupal10"
+        BROWSERTEST_OUTPUT_DIRECTORY: "/app/web/sites/simpletest/browser_output"
+
+  database:
+    type: mysql:8.0
+    portforward: true
+    creds:
+      user: drupal10
+      password: drupal10
+      database: drupal10
+
+  mailhog:
+    type: mailhog
+    portforward: true
+    hogfrom:
+      - appserver
+
+tooling:
+  drush:
+    service: appserver
+    cmd: /app/vendor/bin/drush
+  drupal:
+    service: appserver
+    cmd: /app/vendor/bin/drupal
+  composer:
+    service: appserver
+    cmd: composer
+  xdebug-on:
+    service: appserver
+    description: Enable xdebug for Apache.
+    cmd: docker-php-ext-enable xdebug && /etc/init.d/apache2 reload && echo "Xdebug enabled"
+    user: root
+  xdebug-off:
+    service: appserver
+    description: Disable xdebug for Apache.
+    cmd: rm /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini && /etc/init.d/apache2 reload && echo "Xdebug disabled"
+    user: root
+  phpunit:
+    service: appserver
+    cmd: /app/vendor/bin/phpunit
+

@@ -1,0 +1,56 @@
+<?php
+
+/**
+ * @file
+ * Local development override configuration feature.
+ *
+ * Copy this file to web/sites/default/settings.local.php after installation
+ * to enable local development settings.
+ */
+
+// Show all error messages on the site.
+$config['system.logging']['error_level'] = 'verbose';
+
+// Disable CSS and JS aggregation.
+$config['system.performance']['css']['preprocess'] = FALSE;
+$config['system.performance']['js']['preprocess'] = FALSE;
+
+// Disable render cache.
+$settings['cache']['bins']['render'] = 'cache.backend.null';
+
+// Disable Dynamic Page Cache.
+$settings['cache']['bins']['dynamic_page_cache'] = 'cache.backend.null';
+
+// Disable Internal Page Cache.
+$settings['cache']['bins']['page'] = 'cache.backend.null';
+
+// Allow test modules and themes.
+$settings['extension_discovery_scan_tests'] = TRUE;
+
+// Enable local development services.
+$settings['container_yamls'][] = DRUPAL_ROOT . '/sites/development.services.yml';
+
+// Trusted host patterns (Lando configuration).
+$settings['trusted_host_patterns'] = [
+  '^drupal10-site\.lndo\.site$',
+  '^localhost$',
+];
+
+// Configure database for Lando.
+$databases['default']['default'] = [
+  'database' => 'drupal10',
+  'username' => 'drupal10',
+  'password' => 'drupal10',
+  'prefix' => '',
+  'host' => 'database',
+  'port' => '3306',
+  'namespace' => 'Drupal\\Core\\Database\\Driver\\mysql',
+  'driver' => 'mysql',
+];
+
+// Configure mail to use MailHog in Lando.
+$config['system.mail']['interface']['default'] = 'php_mail';
+
+// Disable Google Analytics from sending dev GA data.
+$config['google_analytics.settings']['account'] = 'UA-XXXXXXXX-YY';
+
